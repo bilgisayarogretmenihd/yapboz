@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>20 Parçalı Şekil Yapbozu</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #2d1e17 0%, #17100c 100%);
+    color: #fef3c7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ÜST BAR - Mobil ve Masaüstü Uyumlu */
+  #topbar {
+    min-height: 46px;
+    background: linear-gradient(180deg, #3b271e 0%, #261812 100%);
+    border-bottom: 2px solid #784b2a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    gap: 6px;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+  .info-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
+  .badge {
+    background: rgba(20, 12, 8, 0.75);
+    border: 1px solid #855834;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  #level-badge {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 190px;
+  }
+  #level-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #timer {
+    color: #fbbf24;
+    font-variant-numeric: tabular-nums;
+  }
+  #timer.danger {
+    color: #f87171;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    50% { opacity: 0.45; }
+  }
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    z-index: 110;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+    transition: transform 0.1s, background 0.2s;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  #btn-return-all {
+    background: #573826;
+    color: #fde68a;
+    border: 1px solid #855834;
+  }
+  #btn-restart {
+    background: #d97706;
+    color: #fffbeb;
+  }
+  #btn-ok {
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    color: #ffffff;
+    font-size: 13px;
+    padding: 7px 14px;
+    border: 1px solid #86efac;
+  }
+  #btn-ok:disabled {
+    background: #33251e;
+    color: #786357;
+    border: 1px solid #4a352b;
+    cursor: not-allowed;
+  }
+  #btn-ok.ready {
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
+    animation: okBounce 1.1s infinite;
+  }
+  @keyframes okBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  /* MOBİL DÜZEN DÜZELTMESİ */
+  @media (max-width: 680px) {
+    #topbar {
+      flex-wrap: wrap;
+      padding: 5px 6px;
+      gap: 4px;
+    }
+    .info-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+    #level-badge {
+      max-width: 48%;
+      font-size: 11px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 6px;
+    }
+    .btn-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .btn-group button {
+      flex: 1;
+      padding: 7px 4px;
+      font-size: 11px;
+      text-align: center;
+    }
+    #btn-ok {
+      flex: 1.3;
+      font-size: 12px;
+    }
+  }
+
+  /* ÜST ALAN: HEDEF ŞEKİL VE PARÇA HAVUZU */
+  #top-area {
+    height: 31vh;
+    min-height: 150px;
+    max-height: 230px;
+    display: flex;
+    gap: 8px;
+    padding: 6px 8px 4px 8px;
+    flex-shrink: 0;
+  }
+  .panel {
+    background: rgba(38, 24, 18, 0.92);
+    border: 1.5px solid #784b2a;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+  .panel-title {
+    height: 22px;
+    background: #1f130e;
+    border-bottom: 1px solid #573826;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .panel-title span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #target-panel {
+    width: 34%;
+    max-width: 240px;
+    flex-shrink: 0;
+  }
+  #target-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    overflow: hidden;
+    background: radial-gradient(circle, #332018 0%, #1c110c 100%);
+  }
+  #target-canvas {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 6px;
+    border: 1px solid #855834;
+  }
+
+  #pool-panel {
+    flex: 1;
+    touch-action: none;
+  }
+  #pool-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 4px;
+    padding: 5px;
+    overflow: hidden;
+    background: #1c110c;
+  }
+  .pool-slot {
+    background: rgba(62, 40, 29, 0.55);
+    border: 1px dashed #6b442a;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .pool-piece {
+    width: 92%;
+    height: 92%;
+    object-fit: contain;
+    cursor: grab;
+    touch-action: none;
+    border-radius: 3px;
+  }
+
+  /* ALT BİRLEŞTİRME ALANI - YENİ ATÖLYE DEKORU */
+  #board-area {
+    flex: 1;
+    padding: 4px 8px 8px 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #board-panel {
+    flex: 1;
+    position: relative;
+  }
+  #workspace {
+    flex: 1;
+    position: relative;
+    touch-action: none;
+    overflow: hidden;
+    /* Sıcak geometrik karo ve ahşap masa dokusu */
+    background-color: #231712;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.08) 0%, transparent 70%),
+      linear-gradient(45deg, #2b1c16 25%, transparent 25%),
+      linear-gradient(-45deg, #2b1c16 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #2b1c16 75%),
+      linear-gradient(-45deg, transparent 75%, #2b1c16 75%);
+    background-size: 100% 100%, 36px 36px, 36px 36px, 36px 36px, 36px 36px;
+    background-position: 0 0, 0 0, 0 18px, 18px -18px, -18px 0;
+  }
+  #workspace::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1.5px solid rgba(251, 191, 36, 0.18);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .board-piece {
+    position: absolute;
+    cursor: grab;
+    touch-action: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+    outline: 1px solid rgba(254, 243, 199, 0.35);
+    border-radius: 2px;
+    z-index: 10;
+  }
+  .board-piece.snapped {
+    outline: 1.5px solid #fbbf24;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+    z-index: 20;
+  }
+  .board-piece.dragging {
+    cursor: grabbing;
+    z-index: 1000 !important;
+    outline: 2px solid #38bdf8;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.8);
+  }
+  .board-piece.locked {
+    outline: none;
+    box-shadow: none;
+  }
+  #hint-text {
+    position: absolute;
+    bottom: 6px;
+    right: 10px;
+    font-size: 10px;
+    color: rgba(253, 230, 138, 0.45);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  #drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+    opacity: 0.95;
+    outline: 2px solid #fbbf24;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.75));
+  }
+
+  /* SONUÇ PENCERESİ */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 9, 6, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5000;
+    padding: 20px;
+  }
+  #modal-card {
+    background: #2b1c16;
+    border: 2px solid #d97706;
+    border-radius: 16px;
+    padding: 22px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.75);
+  }
+  #modal-title {
+    font-size: 20px;
+    color: #fbbf24;
+    margin-bottom: 8px;
+  }
+  #modal-desc {
+    font-size: 14px;
+    color: #fef3c7;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  #modal-btn {
+    background: #22c55e;
+    color: #ffffff;
+    font-size: 14px;
+    padding: 10px 24px;
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="info-group">
+    <div class="badge" id="level-badge">
+      <span id="level-label">1/3: Kraliyet Kalkanı</span>
+    </div>
+    <div class="badge">
+      <span>⏱️</span>
+      <span id="timer">03:00</span>
+    </div>
+    <div class="badge">
+      <span>🧩</span>
+      <span id="progress">0/20</span>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button id="btn-return-all" type="button">Geri Koy</button>
+    <button id="btn-restart" type="button">↻ Yeniden</button>
+    <button id="btn-ok" type="button" disabled>OK ✓</button>
+  </div>
+</div>
+
+<div id="top-area">
+  <div id="target-panel" class="panel">
+    <div class="panel-title">
+      <span>HEDEF ŞEKİL</span>
+    </div>
+    <div id="target-wrap">
+      <canvas id="target-canvas" width="350" height="280"></canvas>
+    </div>
+  </div>
+
+  <div id="pool-panel" class="panel">
+    <div class="panel-title">
+      <span>PARÇA HAVUZU</span>
+      <span id="pool-count">20 parça</span>
+    </div>
+    <div id="pool-grid"></div>
+  </div>
+</div>
+
+<div id="board-area">
+  <div id="board-panel" class="panel">
+    <div class="panel-title">
+      <span>BİRLEŞTİRME MASASI</span>
+      <span id="status-msg" style="color:#4ade80;">Parçaları sürükle</span>
+    </div>
+    <div id="workspace">
+      <div id="hint-text">Geri koymak için parçayı üst havuza sürükle veya çift tıkla</div>
+    </div>
+  </div>
+</div>
+
+<img id="drag-ghost" alt="">
+
+<div id="modal-overlay">
+  <div id="modal-card">
+    <h2 id="modal-title">Süre Doldu!</h2>
+    <p id="modal-desc">Şekli verilen sürede tamamlayamadınız.</p>
+    <button id="modal-btn" type="button">Tekrar Dene</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLS = 5;
+  const ROWS = 4;
+  const TOTAL = COLS * ROWS; // 20
+  const SRC_W = 350;
+  const SRC_H = 280;
+  const CELL_W = SRC_W / COLS;
+  const CELL_H = SRC_H / ROWS;
+
+  const LEVELS = [
+    {
+      name: "Kraliyet Kalkanı",
+      time: 180,
+      draw(ctx, w, h) {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#1e3a8a");
+        bg.addColorStop(1, "#0f172a");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(10, 10, w - 20, h - 20);
+
+        ctx.fillStyle = "#d97706";
+        [[0,0],[w,0],[0,h],[w,h]].forEach(([cx, cy]) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.24, h * 0.14);
+        ctx.lineTo(w * 0.76, h * 0.14);
+        ctx.lineTo(w * 0.76, h * 0.54);
+        ctx.quadraticCurveTo(w * 0.76, h * 0.82, w * 0.5, h * 0.92);
+        ctx.quadraticCurveTo(w * 0.24, h * 0.82, w * 0.24, h * 0.54);
+        ctx.closePath();
+        const sg = ctx.createLinearGradient(0, h * 0.14, 0, h * 0.92);
+        sg.addColorStop(0, "#ef4444");
+        sg.addColorStop(1, "#991b1b");
+        ctx.fillStyle = sg;
+        ctx.fill();
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.stroke();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(w * 0.47, h * 0.18, w * 0.06, h * 0.68);
+        ctx.fillRect(w * 0.27, h * 0.44, w * 0.46, h * 0.08);
+
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.48, 28, 0, Math.PI * 2);
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#fef08a";
+        ctx.stroke();
+      }
+    },
+    {
+      name: "Kristal Elmas",
+      time: 190,
+      draw(ctx, w, h) {
+        const bg = ctx.createRadialGradient(w/2, h/2, 20, w/2, h/2, w*0.7);
+        bg.addColorStop(0, "#06b6d4");
+        bg.addColorStop(1, "#164e63");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const colors = ["#22d3ee", "#0284c7", "#38bdf8", "#0369a1", "#67e8f9", "#0e7490"];
+        const cx = w / 2, cy = h / 2;
+        const pts = [
+          [0,0], [w*0.25,0], [w*0.5,0], [w*0.75,0], [w,0],
+          [w,h*0.5], [w,h], [w*0.75,h], [w*0.5,h], [w*0.25,h], [0,h], [0,h*0.5]
+        ];
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % pts.length];
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+          ctx.closePath();
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fill();
+          ctx.strokeStyle = "#ecfeff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.25, h * 0.14);
+        ctx.lineTo(w * 0.75, h * 0.14);
+        ctx.lineTo(w * 0.90, h * 0.38);
+        ctx.lineTo(w * 0.50, h * 0.90);
+        ctx.lineTo(w * 0.10, h * 0.38);
+        ctx.closePath();
+        const dg = ctx.createLinearGradient(0, h * 0.14, 0, h * 0.90);
+        dg.addColorStop(0, "#a5f3fc");
+        dg.addColorStop(0.4, "#06b6d4");
+        dg.addColorStop(1, "#1d4ed8");
+        ctx.fillStyle = dg;
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.10, h * 0.38);
+        ctx.lineTo(w * 0.90, h * 0.38);
+        ctx.moveTo(w * 0.25, h * 0.14);
+        ctx.lineTo(w * 0.35, h * 0.38);
+        ctx.lineTo(w * 0.50, h * 0.90);
+        ctx.moveTo(w * 0.75, h * 0.14);
+        ctx.lineTo(w * 0.65, h * 0.38);
+        ctx.lineTo(w * 0.50, h * 0.90);
+        ctx.stroke();
+      }
+    },
+    {
+      name: "Altın Kale",
+      time: 200,
+      draw(ctx, w, h) {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, "#4c1d95");
+        sky.addColorStop(0.6, "#be185d");
+        sky.addColorStop(1, "#f59e0b");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.36, 62, 0, Math.PI * 2);
+        ctx.fillStyle = "#fde047";
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(w * 0.04, h * 0.22, w * 0.22, h * 0.78);
+        ctx.fillRect(w * 0.74, h * 0.22, w * 0.22, h * 0.78);
+
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.02, h * 0.22);
+        ctx.lineTo(w * 0.15, h * 0.04);
+        ctx.lineTo(w * 0.28, h * 0.22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.72, h * 0.22);
+        ctx.lineTo(w * 0.85, h * 0.04);
+        ctx.lineTo(w * 0.98, h * 0.22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(w * 0.24, h * 0.44, w * 0.52, h * 0.56);
+
+        for (let i = 0; i < 5; i++) {
+          ctx.fillRect(w * (0.26 + i * 0.105), h * 0.36, w * 0.065, h * 0.09);
+        }
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.72, 34, Math.PI, 0);
+        ctx.lineTo(w * 0.5 + 34, h);
+        ctx.lineTo(w * 0.5 - 34, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(w * 0.12, h * 0.34, 16, 26);
+        ctx.fillRect(w * 0.82, h * 0.34, 16, 26);
+      }
+    }
+  ];
+
+  let currentLevel = 0;
+  let timeLeft = 180;
+  let timerId = null;
+  let gameOver = false;
+  let levelCompleted = false;
+  let pieces = [];
+  let pieceSize = { w: 60, h: 60 };
+  let topZ = 30;
+
+  const targetCanvas = document.getElementById("target-canvas");
+  const targetCtx = targetCanvas.getContext("2d");
+  const poolGrid = document.getElementById("pool-grid");
+  const workspace = document.getElementById("workspace");
+  const timerEl = document.getElementById("timer");
+  const levelLabel = document.getElementById("level-label");
+  const progressEl = document.getElementById("progress");
+  const poolCountEl = document.getElementById("pool-count");
+  const statusMsg = document.getElementById("status-msg");
+  const btnOk = document.getElementById("btn-ok");
+  const btnReturnAll = document.getElementById("btn-return-all");
+  const btnRestart = document.getElementById("btn-restart");
+  const dragGhost = document.getElementById("drag-ghost");
+  const modalOverlay = document.getElementById("modal-overlay");
+  const modalTitle = document.getElementById("modal-title");
+  const modalDesc = document.getElementById("modal-desc");
+  const modalBtn = document.getElementById("modal-btn");
+
+  function computePieceSize() {
+    const wsRect = workspace.getBoundingClientRect();
+    const maxW = Math.floor((wsRect.width * 0.86) / COLS);
+    const maxH = Math.floor((wsRect.height * 0.86) / ROWS);
+    const side = Math.max(38, Math.min(maxW, maxH, 84));
+    pieceSize = { w: side, h: side };
+  }
+
+  function buildPoolSlots() {
+    poolGrid.innerHTML = "";
+    for (let i = 0; i < TOTAL; i++) {
+      const slot = document.createElement("div");
+      slot.className = "pool-slot";
+      slot.dataset.slot = i;
+      poolGrid.appendChild(slot);
+    }
+  }
+
+  function sliceLevelPieces(levelIdx) {
+    const lvl = LEVELS[levelIdx];
+    targetCtx.clearRect(0, 0, SRC_W, SRC_H);
+    lvl.draw(targetCtx, SRC_W, SRC_H);
+
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = CELL_W;
+    tempCanvas.height = CELL_H;
+    const tCtx = tempCanvas.getContext("2d");
+
+    const order = Array.from({ length: TOTAL }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+
+    pieces = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const id = r * COLS + c;
+        tCtx.clearRect(0, 0, CELL_W, CELL_H);
+        tCtx.drawImage(
+          targetCanvas,
+          c * CELL_W, r * CELL_H, CELL_W, CELL_H,
+          0, 0, CELL_W, CELL_H
+        );
+        pieces.push({
+          id,
+          r,
+          c,
+          imgUrl: tempCanvas.toDataURL("image/png"),
+          location: "pool",
+          slotIdx: order[id],
+          x: 0,
+          y: 0,
+          groupId: id,
+          z: 10,
+          el: null
+        });
+      }
+    }
+  }
+
+  function renderAll() {
+    const slots = poolGrid.querySelectorAll(".pool-slot");
+    slots.forEach(s => (s.innerHTML = ""));
+    workspace.querySelectorAll(".board-piece").forEach(el => el.remove());
+
+    // Grup boyutlarını hesapla (kenetlenen parçaları görsel olarak belirginleştir)
+    const groupCounts = {};
+    pieces.forEach(p => {
+      if (p.location === "board") {
+        groupCounts[p.groupId] = (groupCounts[p.groupId] || 0) + 1;
+      }
+    });
+
+    let poolCount = 0;
+    pieces.forEach(p => {
+      if (p.location === "pool") {
+        poolCount++;
+        const img = document.createElement("img");
+        img.src = p.imgUrl;
+        img.className = "pool-piece";
+        img.draggable = false;
+        img.addEventListener("pointerdown", e => startPoolDrag(e, p));
+        slots[p.slotIdx].appendChild(img);
+        p.el = img;
+      } else {
+        const img = document.createElement("img");
+        img.src = p.imgUrl;
+        img.className = "board-piece";
+        if (groupCounts[p.groupId] > 1) {
+          img.classList.add("snapped");
+        }
+        img.draggable = false;
+        img.style.width = pieceSize.w + "px";
+        img.style.height = pieceSize.h + "px";
+        img.style.left = p.x + "px";
+        img.style.top = p.y + "px";
+        img.style.zIndex = p.z || 10;
+        img.addEventListener("pointerdown", e => startBoardDrag(e, p));
+        img.addEventListener("dblclick", () => returnGroupToPool(p.groupId));
+        workspace.appendChild(img);
+        p.el = img;
+      }
+    });
+
+    poolCountEl.textContent = `${poolCount} parça`;
+    updateProgress();
+  }
+
+  function returnPieceToPool(p) {
+    const usedSlots = new Set(
+      pieces.filter(item => item.location === "pool").map(item => item.slotIdx)
+    );
+    let freeSlot = 0;
+    while (usedSlots.has(freeSlot)) freeSlot++;
+    p.location = "pool";
+    p.slotIdx = freeSlot;
+    p.groupId = p.id;
+  }
+
+  function returnGroupToPool(groupId) {
+    if (gameOver || levelCompleted) return;
+    pieces.forEach(p => {
+      if (p.location === "board" && p.groupId === groupId) {
+        returnPieceToPool(p);
+      }
+    });
+    renderAll();
+  }
+
+  function startPoolDrag(e, piece) {
+    if (gameOver || levelCompleted) return;
+    e.preventDefault();
+
+    dragGhost.src = piece.imgUrl;
+    dragGhost.style.width = pieceSize.w + "px";
+    dragGhost.style.height = pieceSize.h + "px";
+    dragGhost.style.left = (e.clientX - pieceSize.w / 2) + "px";
+    dragGhost.style.top = (e.clientY - pieceSize.h / 2) + "px";
+    dragGhost.style.display = "block";
+    if (piece.el) piece.el.style.opacity = "0.35";
+
+    const onMove = ev => {
+      dragGhost.style.left = (ev.clientX - pieceSize.w / 2) + "px";
+      dragGhost.style.top = (ev.clientY - pieceSize.h / 2) + "px";
+    };
+
+    const onUp = ev => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      dragGhost.style.display = "none";
+
+      const wsRect = workspace.getBoundingClientRect();
+      if (
+        ev.clientX >= wsRect.left &&
+        ev.clientX <= wsRect.right &&
+        ev.clientY >= wsRect.top &&
+        ev.clientY <= wsRect.bottom
+      ) {
+        topZ++;
+        piece.location = "board";
+        piece.groupId = piece.id;
+        piece.z = topZ;
+        piece.x = clamp(ev.clientX - wsRect.left - pieceSize.w / 2, 0, wsRect.width - pieceSize.w);
+        piece.y = clamp(ev.clientY - wsRect.top - pieceSize.h / 2, 0, wsRect.height - pieceSize.h);
+        snapGroup(piece.groupId);
+      }
+      renderAll();
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
+  function startBoardDrag(e, piece) {
+    if (gameOver || levelCompleted) return;
+    e.preventDefault();
+
+    topZ++;
+    const groupMembers = pieces.filter(
+      p => p.location === "board" && p.groupId === piece.groupId
+    );
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origPos = groupMembers.map(m => ({ m, x: m.x, y: m.y }));
+
+    groupMembers.forEach(m => {
+      m.z = topZ;
+      if (m.el) {
+        m.el.style.zIndex = topZ;
+        m.el.classList.add("dragging");
+      }
+    });
+
+    const onMove = ev => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      origPos.forEach(({ m, x, y }) => {
+        m.x = x + dx;
+        m.y = y + dy;
+        if (m.el) {
+          m.el.style.left = m.x + "px";
+          m.el.style.top = m.y + "px";
+        }
+      });
+    };
+
+    const onUp = ev => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      groupMembers.forEach(m => m.el && m.el.classList.remove("dragging"));
+
+      const poolRect = document.getElementById("pool-panel").getBoundingClientRect();
+      if (
+        ev.clientX >= poolRect.left &&
+        ev.clientX <= poolRect.right &&
+        ev.clientY >= poolRect.top &&
+        ev.clientY <= poolRect.bottom
+      ) {
+        returnGroupToPool(piece.groupId);
+        return;
+      }
+
+      const wsRect = workspace.getBoundingClientRect();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      groupMembers.forEach(m => {
+        minX = Math.min(minX, m.x);
+        minY = Math.min(minY, m.y);
+        maxX = Math.max(maxX, m.x + pieceSize.w);
+        maxY = Math.max(maxY, m.y + pieceSize.h);
+      });
+      let shiftX = 0, shiftY = 0;
+      if (minX < 0) shiftX = -minX;
+      if (minY < 0) shiftY = -minY;
+      if (maxX + shiftX > wsRect.width) shiftX = wsRect.width - maxX;
+      if (maxY + shiftY > wsRect.height) shiftY = wsRect.height - maxY;
+
+      groupMembers.forEach(m => {
+        m.x += shiftX;
+        m.y += shiftY;
+      });
+
+      snapGroup(piece.groupId);
+      renderAll();
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
+  function snapGroup(movingGroupId) {
+    const SNAP_DIST = Math.max(30, pieceSize.w * 0.45);
+    let merged = true;
+
+    while (merged) {
+      merged = false;
+      const moving = pieces.filter(p => p.location === "board" && p.groupId === movingGroupId);
+      const others = pieces.filter(p => p.location === "board" && p.groupId !== movingGroupId);
+
+      for (const m of moving) {
+        for (const o of others) {
+          const dr = m.r - o.r;
+          const dc = m.c - o.c;
+          if (Math.abs(dr) + Math.abs(dc) === 1) {
+            const expectedX = o.x + dc * pieceSize.w;
+            const expectedY = o.y + dr * pieceSize.h;
+            const dist = Math.hypot(m.x - expectedX, m.y - expectedY);
+
+            if (dist <= SNAP_DIST) {
+              const offsetX = expectedX - m.x;
+              const offsetY = expectedY - m.y;
+              const targetGroupId = o.groupId;
+              topZ++;
+
+              moving.forEach(item => {
+                item.x += offsetX;
+                item.y += offsetY;
+                item.groupId = targetGroupId;
+                item.z = topZ;
+              });
+              others.forEach(item => {
+                if (item.groupId === targetGroupId) item.z = topZ;
+              });
+              movingGroupId = targetGroupId;
+              merged = true;
+              break;
+            }
+          }
+        }
+        if (merged) break;
+      }
+    }
+  }
+
+  function updateProgress() {
+    const boardPieces = pieces.filter(p => p.location === "board");
+    if (boardPieces.length === 0) {
+      progressEl.textContent = "0/20";
+      statusMsg.textContent = "Parçaları sürükle";
+      statusMsg.style.color = "#4ade80";
+      return;
+    }
+
+    const counts = {};
+    let maxGroup = 1;
+    boardPieces.forEach(p => {
+      counts[p.groupId] = (counts[p.groupId] || 0) + 1;
+      if (counts[p.groupId] > maxGroup) maxGroup = counts[p.groupId];
+    });
+
+    progressEl.textContent = `${maxGroup}/20`;
+
+    if (maxGroup === TOTAL && !levelCompleted) {
+      levelCompleted = true;
+      clearInterval(timerId);
+      btnOk.disabled = false;
+      btnOk.classList.add("ready");
+      statusMsg.textContent = "Tamamlandı! OK butonuna bas";
+      statusMsg.style.color = "#4ade80";
+      pieces.forEach(p => p.el && p.el.classList.add("locked"));
+    } else if (!levelCompleted) {
+      statusMsg.textContent = `${TOTAL - maxGroup} parça kaldı`;
+      statusMsg.style.color = "#fbbf24";
+    }
+  }
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function startTimer() {
+    clearInterval(timerId);
+    timerEl.classList.remove("danger");
+    timerEl.textContent = formatTime(timeLeft);
+
+    timerId = setInterval(() => {
+      if (gameOver || levelCompleted) return;
+      timeLeft--;
+      timerEl.textContent = formatTime(timeLeft);
+      if (timeLeft <= 20) timerEl.classList.add("danger");
+
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        gameOver = true;
+        showModal("⏰ Süre Doldu!", "Süre içinde şekli tamamlayamadınız. Tekrar denemek ister misiniz?", "Yeniden Dene", () => {
+          loadLevel(currentLevel);
+        });
+      }
+    }, 1000);
+  }
+
+  function showModal(title, desc, btnText, onAction) {
+    modalTitle.textContent = title;
+    modalDesc.textContent = desc;
+    modalBtn.textContent = btnText;
+    modalOverlay.style.display = "flex";
+    modalBtn.onclick = () => {
+      modalOverlay.style.display = "none";
+      onAction();
+    };
+  }
+
+  function loadLevel(idx) {
+    currentLevel = idx;
+    gameOver = false;
+    levelCompleted = false;
+    timeLeft = LEVELS[idx].time;
+    btnOk.disabled = true;
+    btnOk.classList.remove("ready");
+    levelLabel.textContent = `${idx + 1}/${LEVELS.length}: ${LEVELS[idx].name}`;
+
+    computePieceSize();
+    buildPoolSlots();
+    sliceLevelPieces(idx);
+    renderAll();
+    startTimer();
+  }
+
+  btnReturnAll.addEventListener("click", () => {
+    if (gameOver || levelCompleted) return;
+    pieces.forEach(p => {
+      if (p.location === "board") returnPieceToPool(p);
+    });
+    renderAll();
+  });
+
+  btnRestart.addEventListener("click", () => {
+    loadLevel(currentLevel);
+  });
+
+  btnOk.addEventListener("click", () => {
+    if (!levelCompleted) return;
+    if (currentLevel + 1 < LEVELS.length) {
+      loadLevel(currentLevel + 1);
+    } else {
+      showModal(
+        "🏆 Tüm Şekiller Tamamlandı!",
+        "3 şeklin tamamını başarıyla birleştirdiniz! Oyunu baştan oynamak ister misiniz?",
+        "Baştan Oyna",
+        () => loadLevel(0)
+      );
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const oldW = pieceSize.w;
+    computePieceSize();
+    if (oldW !== pieceSize.w) renderAll();
+  });
+
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>
