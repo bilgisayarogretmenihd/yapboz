@@ -1,0 +1,6 @@
+{
+  "appId": "com.egitim.sekilyapboz",
+  "appName": "Şekil Yapbozu",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
